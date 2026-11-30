@@ -48,8 +48,11 @@ clone = false
 
 # 'auto' takes the highest version that all included patches support.
 # 'experimental' works like 'auto', but it also counts the experimental patches (CLI -x).
+# 'newest' takes the highest version that any patch of the bundle lists, and turns off the patches
+# that list versions but not that one. Use it when a retired patch (for example LINE's VOOM) keeps
+# 'auto' on an old version. A patch that you name in included-patches stays off if it lacks the version.
 # 'latest' takes the latest stable version, with no test of patch support.
-version = "auto"     # 'auto', 'experimental', 'latest' or a version number such as '17.40.41'. Default: auto
+version = "auto"     # 'auto', 'experimental', 'newest', 'latest' or a version number such as '17.40.41'. Default: auto
 
 # Optional arguments for the cli. You can set patch options with them.
 # The config supports strings on more than one line.
