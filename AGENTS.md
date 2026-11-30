@@ -46,7 +46,7 @@ Each source implements the same informal interface — `get_<src>_resp`, `get_<s
 
 ### Prebuilt binaries (`bin/`)
 
-`set_prebuilts` selects arch-specific binaries by `uname -m`: `tq` (TOML→JSON, the `$TOML` parser), `htmlq` (HTML scraping), `aapt2` (Termux/Android only). `paccer.jar` + `dexlib2.jar` strip ReVanced integrations checks from the patches bundle when `remove-rv-integrations-checks = true`. `apksigner.jar` signs APKs. Module installer ships a per-arch `ksu_profile` binary.
+`set_prebuilts` selects arch-specific binaries by `uname -m`: `tq` (TOML→JSON, the `$TOML` parser), `htmlq` (HTML scraping), `aapt2` (Termux/Android only). `paccer.jar` + `dexlib2.jar` strip ReVanced integrations checks from the patches bundle when `remove-rv-integrations-checks = true`. Only bundles that ship `extensions/shared.<ext>` (Morphe, Piko) have checks: `paccer` makes `Check.shouldRun()` return false there, which hides the "patched on another device / unexpected installer" warning. The rushiranpise, andrewliang25 and Chiggi bundles ship a single `extension.<ext>` with no checks, so `get_prebuilts` logs one line and leaves them untouched. `apksigner.jar` signs APKs. Module installer ships a per-arch `ksu_profile` binary.
 
 ## Configuration (`config.toml`)
 
