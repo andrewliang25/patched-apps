@@ -1018,21 +1018,21 @@ build_rv() {
 			# never a fallback: if no source serves the top one, the app is skipped below.
 			version=$(head -1 <<<"$supported_vers")
 		fi
-	elif [ "$version_mode" = newest ]; then
+	elif [ "$version_mode" = latest-available ]; then
 		# The highest version that any patch of the bundle lists. A patch that lists versions but
 		# not this one is turned off below, so only patches that support the version are applied.
 		local pv
 		pv=$(_patch_versions <<<"$list_patches")
 		version=$(cut -f2 <<<"$pv" | sort -u | _sort_vers_desc | head -1)
 		if [ -z "$version" ]; then
-			epr "ERROR: no patch of '${table}' lists a version, 'newest' has nothing to pick"
-			record_failure "$table" "version newest: bundle lists no version"
+			epr "ERROR: no patch of '${table}' lists a version, 'latest-available' has nothing to pick"
+			record_failure "$table" "version latest-available: bundle lists no version"
 			return 0
 		fi
 		while IFS= read -r up; do
 			if [ -n "$up" ]; then unsupported_patches+=("$up"); fi
 		done < <(awk -F'\t' -v v="$version" '{n[$1]=1; if($2==v)s[$1]=1} END{for(k in n) if(!(k in s)) print k}' <<<"$pv")
-		pr "Newest version of '${table}' is ${version}; patches off: ${unsupported_patches[*]:-none}"
+		pr "Latest available version of '${table}' is ${version}; patches off: ${unsupported_patches[*]:-none}"
 		p_patcher_args+=("-f")
 	elif [ "$version_mode" = latest ]; then
 		get_latest_ver=true
@@ -1096,7 +1096,7 @@ build_rv() {
 		# 'auto' builds the top supported version or nothing. It never ships an older version.
 		# The skip is a warning, not a failure. Nothing is recorded in the patches state, so
 		# the next run selects the app again and retries, until a source serves the version.
-		if isoneof "$version_mode" auto experimental newest && [ "$get_latest_ver" = false ]; then
+		if isoneof "$version_mode" auto experimental latest-available && [ "$get_latest_ver" = false ]; then
 			wpr "Skipping '${table}': latest supported version '${version}' not downloadable from any source"
 			record_warning "$table" "skipped — latest supported ${version} not downloadable (retried next run)"
 		else
