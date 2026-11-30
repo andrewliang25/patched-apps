@@ -540,6 +540,14 @@ _sort_vers_desc() {
 	m=$(head -1 <<<"$vers")
 	if ! semver_validate "$m"; then echo "$vers"; else sort -s -t- -k1,1Vr <<<"$vers"; fi
 }
+# Read a list-patches output on stdin. Print "<patch name><TAB><version>" for every version that a
+# patch lists. A patch with no version list supports every version and prints nothing.
+_patch_versions() {
+	awk '/^Name: /{name=substr($0,7);inv=0;next}
+		/Compatible versions:/{inv=1;next}
+		inv && /^[ \t]+[0-9][^ \t]*[ \t]*$/{gsub(/[ \t]/,"");print name "\t" $0;next}
+		inv && !/^[ \t]+[0-9]/{inv=0}'
+}
 # Echo the versions that one patches bundle supports for $pkg_name, highest first, one per line.
 # It reads $cli_jar and $pkg_name from the caller. It echoes nothing when the bundle sets no
 # version limit. $2 is 'lenient'. When it is true, a bundle that reports no compatible version
@@ -994,7 +1002,8 @@ build_rv() {
 	local is_experimental="false"
 	if [ "$version_mode" = "experimental" ]; then is_experimental="true"; fi
 	list_patches=$(patches_list "$cli_jar" "$patches_jar" "$pkg_name" "$is_experimental") || return 1
-	local get_latest_ver=false
+	local get_latest_ver=false up
+	local -a unsupported_patches=()
 	if isoneof "$version_mode" auto experimental; then
 		local supported_vers
 		if ! supported_vers=$(get_patch_last_supported_ver "$list_patches" "$pkg_name" \
@@ -1009,6 +1018,22 @@ build_rv() {
 			# never a fallback: if no source serves the top one, the app is skipped below.
 			version=$(head -1 <<<"$supported_vers")
 		fi
+	elif [ "$version_mode" = latest-available ]; then
+		# The highest version that any patch of the bundle lists. A patch that lists versions but
+		# not this one is turned off below, so only patches that support the version are applied.
+		local pv
+		pv=$(_patch_versions <<<"$list_patches")
+		version=$(cut -f2 <<<"$pv" | sort -u | _sort_vers_desc | head -1)
+		if [ -z "$version" ]; then
+			epr "ERROR: no patch of '${table}' lists a version, 'latest-available' has nothing to pick"
+			record_failure "$table" "version latest-available: bundle lists no version"
+			return 0
+		fi
+		while IFS= read -r up; do
+			if [ -n "$up" ]; then unsupported_patches+=("$up"); fi
+		done < <(awk -F'\t' -v v="$version" '{n[$1]=1; if($2==v)s[$1]=1} END{for(k in n) if(!(k in s)) print k}' <<<"$pv")
+		pr "Latest available version of '${table}' is ${version}; patches off: ${unsupported_patches[*]:-none}"
+		p_patcher_args+=("-f")
 	elif [ "$version_mode" = latest ]; then
 		get_latest_ver=true
 		p_patcher_args+=("-f")
@@ -1071,7 +1096,7 @@ build_rv() {
 		# 'auto' builds the top supported version or nothing. It never ships an older version.
 		# The skip is a warning, not a failure. Nothing is recorded in the patches state, so
 		# the next run selects the app again and retries, until a source serves the version.
-		if isoneof "$version_mode" auto experimental && [ "$get_latest_ver" = false ]; then
+		if isoneof "$version_mode" auto experimental latest-available && [ "$get_latest_ver" = false ]; then
 			wpr "Skipping '${table}': latest supported version '${version}' not downloadable from any source"
 			record_warning "$table" "skipped — latest supported ${version} not downloadable (retried next run)"
 		else
@@ -1183,6 +1208,7 @@ build_rv() {
 		if [ -n "$clone_patch" ] && [ "$build_mode" = apk ]; then
 			patcher_args+=("-O packageName=${clone_pkg} -e \"${clone_patch}\"")
 		fi
+		for up in ${unsupported_patches[@]+"${unsupported_patches[@]}"}; do patcher_args+=("-d \"${up}\""); done
 		# Per-mode patch selection: upstream's branding -d, then the fork's per-mode overrides. All
 		# exclude (-d) or include (-e) patches in this build_mode only, on top of the shared
 		# patches already in patcher_args.
