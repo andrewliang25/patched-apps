@@ -33,6 +33,7 @@ DEF_PATCHES_VER=$(toml_get "$main_config_t" patches-version) || DEF_PATCHES_VER=
 DEF_CLI_VER=$(toml_get "$main_config_t" cli-version) || DEF_CLI_VER="latest"
 DEF_PATCHES_SRC=$(toml_get "$main_config_t" patches-source) || DEF_PATCHES_SRC="MorpheApp/morphe-patches"
 DEF_CLI_SRC=$(toml_get "$main_config_t" cli-source) || DEF_CLI_SRC="MorpheApp/morphe-cli"
+DEF_PATCHES_ATTEST=$(toml_get "$main_config_t" patches-attestation) || DEF_PATCHES_ATTEST="false"
 DEF_RV_BRAND=$(toml_get "$main_config_t" rv-brand) || DEF_RV_BRAND="Morphe"
 mkdir -p "$TEMP_DIR" "$BUILD_DIR"
 
@@ -101,9 +102,18 @@ for table_name in $(toml_get_table_names); do
 	patches_ver=$(toml_get "$t" patches-version) || patches_ver=$DEF_PATCHES_VER
 	cli_src=$(toml_get "$t" cli-source) || cli_src=$DEF_CLI_SRC
 	cli_ver=$(toml_get "$t" cli-version) || cli_ver=$DEF_CLI_VER
+	patches_attest=$(toml_get "$t" patches-attestation) || patches_attest=$DEF_PATCHES_ATTEST
+	vtf "$patches_attest" "patches-attestation"
+	if [ "$patches_attest" = true ]; then
+		gh attestation verify --help >/dev/null 2>&1 || abort "patches-attestation is true for '$table_name', but \`gh\` is missing or older than 2.49 (no \`gh attestation\`)"
+		if [[ "$patches_src" == gitlab:* ]] || [[ "$(toml_get "$t" extra-patches-source 2>/dev/null)" == gitlab:* ]]; then
+			abort "patches-attestation needs GitHub sources, but '$table_name' uses a gitlab: source"
+		fi
+	fi
 
-	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver")"; then
+	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver" "$patches_attest")"; then
 		epr "Could not get prebuilts"
+		record_failure "$table_name" "could not get patches (attestation check or download failed)"
 		continue
 	fi
 	read -r patches_jar cli_jar <<<"$PREBUILTS"
@@ -118,8 +128,9 @@ for table_name in $(toml_get_table_names); do
 	# config_update find updates to it.
 	extra_patches_src=$(toml_get "$t" extra-patches-source) && {
 		extra_patches_ver=$(toml_get "$t" extra-patches-version) || extra_patches_ver="latest"
-		if ! EXTRA="$(get_prebuilts "$cli_src" "$cli_ver" "$extra_patches_src" "$extra_patches_ver")"; then
+		if ! EXTRA="$(get_prebuilts "$cli_src" "$cli_ver" "$extra_patches_src" "$extra_patches_ver" "$patches_attest")"; then
 			epr "Could not get extra prebuilts"
+			record_failure "$table_name" "could not get extra patches (attestation check or download failed)"
 			continue
 		fi
 		read -r extra_patches_jar _ <<<"$EXTRA"

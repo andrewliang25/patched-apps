@@ -1,5 +1,7 @@
 enable-module-update = true
 parallel-jobs = 1
+# Verify the GitHub build attestation of every patches bundle before it is used (needs `gh`).
+patches-attestation = true
 
 [YouTube-Morphe]
 app-name = "YouTube"
