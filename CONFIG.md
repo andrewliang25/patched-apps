@@ -50,7 +50,7 @@ clone = false
 # 'experimental' works like 'auto', but it also counts the experimental patches (CLI -x).
 # 'latest-available' takes the highest version that any patch of the bundle lists, and turns off the patches
 # that list versions but not that one. Use it when a retired patch (for example LINE's VOOM) keeps
-# 'auto' on an old version. A patch that you name in included-patches stays off if it lacks the version.
+# 'auto' on an old version. A patch in included-patches stays off if it lacks the version, but one in apk-included-patches or module-included-patches stays on.
 # 'latest' takes the latest stable version, with no test of patch support.
 version = "auto"     # 'auto', 'experimental', 'latest-available', 'latest' or a version number such as '17.40.41'. Default: auto
 
