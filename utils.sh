@@ -100,7 +100,7 @@ java() {
 }
 
 get_prebuilts() {
-	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4
+	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4 attest=${5:-false}
 	local patches_src_bare=$patches_src
 	if [[ "$patches_src" == gitlab:* ]]; then patches_src_bare="${patches_src#gitlab:}"; fi
 	pr "Getting prebuilts (${patches_src_bare%/*})" >&2
@@ -166,6 +166,14 @@ get_prebuilts() {
 		else
 			file=$(grep "/[^/]*${ver#v}[^/]*\$" <<<"$file" | head -1)
 		fi
+		# With attestation on, a cached patches file counts only if it has a marker. The marker
+		# lives in a subdirectory because the find above would match it as a bundle. A cached
+		# file without one was fetched by an app that did not verify. It may also be stripped
+		# already, so its digest cannot match: download it again and verify it.
+		if [ "$tag" = "Patches" ] && [ "$attest" = true ] && [ -n "$file" ] && [ ! -f "${dir}/attested/${file##*/}" ]; then
+			rm -f "$file"
+			file=""
+		fi
 		if [ -z "$file" ]; then
 			local resp asset name
 			if [ "$is_gitlab" = true ]; then
@@ -207,6 +215,17 @@ get_prebuilts() {
 				fi
 			else
 				gh_dl "$file" "$url" >&2 || return 1
+			fi
+			# Verify the GitHub build attestation before the integrations checks are stripped
+			# (that rewrites the file and changes its digest). Fail closed: no file, no build.
+			if [ "$tag" = "Patches" ] && [ "$attest" = true ]; then
+				if gh attestation verify "$file" -R "$bare_src" >&2; then
+					mkdir -p "${dir}/attested" && : >"${dir}/attested/${file##*/}" || return 1
+				else
+					rm -f "$file"
+					epr "Attestation check failed for '${bare_src}' (${file##*/})"
+					return 1
+				fi
 			fi
 			if [ "$tag" = CLI ]; then
 				# The CLI line goes into its own file, so build.md lists it after all Patches lines.

@@ -25,6 +25,12 @@ cli-source = "MorpheApp/morphe-cli"             # where to get the cli. Default:
 # You can also set an option like cli-source for one app.
 rv-brand = "Morphe" # a different brand name than 'Morphe'. Default: "Morphe"
 
+# Verify the GitHub build attestation of the patches bundle (and of extra-patches-source) with
+# 'gh attestation verify' before it is used. A bundle that fails the check is not built: the app
+# is skipped and reported as failed. It needs `gh` and GitHub sources (not 'gitlab:'). It does not
+# check the CLI. Default: false
+patches-attestation = true
+
 patches-version = "v2.160.0" # 'latest', 'dev', or a version number. Default: "latest"
 cli-version = "v5.0.0"       # 'latest', 'dev', or a version number. Default: "latest"
 
