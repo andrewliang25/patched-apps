@@ -1,4 +1,6 @@
-LINE-Andrew: 26.19.0  
+Music-Morphe: 9.35.54  
+Reddit-Morphe: 2026.40.0  
+YouTube-Morphe: 21.35.448  
 
 Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) for non-root Google APKs  
 Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to detach patched apps from Play Store  
@@ -9,7 +11,7 @@ Every APK/module is published with [GitHub build provenance attestations](https:
 ```  
 gh attestation verify <file> --repo andrewliang25/patched-apps  
 ```  
-Patches: andrewliang25/morphe-patches/patches-4.2.0.mpp  
-[Changelog](https://github.com/andrewliang25/morphe-patches/releases/tag/v4.2.0)
+Patches: MorpheApp/morphe-patches/patches-2.5.0.mpp  
+[Changelog](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.5.0)
 
-CLI: MorpheApp/morphe-cli/morphe-desktop-2.4.0-all.jar    
+CLI: MorpheApp/morphe-cli/morphe-desktop-2.6.3-all.jar    
