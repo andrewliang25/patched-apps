@@ -1,4 +1,4 @@
-Instagram-Piko: 456.0.0.53.78  
+LINE-Andrew: 26.19.2  
 
 Install [MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) for non-root Google APKs  
 Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to detach patched apps from Play Store  
@@ -9,7 +9,7 @@ Every APK/module is published with [GitHub build provenance attestations](https:
 ```  
 gh attestation verify <file> --repo andrewliang25/patched-apps  
 ```  
-Patches: crimera/piko/patches-3.12.0.mpp  
-[Changelog](https://github.com/crimera/piko/releases/tag/v3.12.0)
+Patches: andrewliang25/morphe-patches/patches-4.4.0.mpp  
+[Changelog](https://github.com/andrewliang25/morphe-patches/releases/tag/v4.4.0)
 
-CLI: MorpheApp/morphe-cli/morphe-desktop-2.6.3-all.jar    
+CLI: MorpheApp/morphe-cli/morphe-desktop-2.7.0-all.jar    
