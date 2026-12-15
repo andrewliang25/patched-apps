@@ -1216,6 +1216,13 @@ build_rv() {
 	local patcher_args patched_apk build_mode
 	local rv_brand_f=${args[rv_brand],,}
 	rv_brand_f=${rv_brand_f//[^a-z0-9]/-} # slug for filenames: a space, '+' or other character becomes '-'
+	# patch bundle version, from the name get_prebuilts gives the bundle: patches-<ver>.<ext>
+	local ptver=${args[ptjar]##*/}
+	ptver=${ptver#patches-}
+	ptver=${ptver%.*}
+	# release asset name: <app>-<ver>_<brand>-<patches ver>_<arch>[_module]. '_' separates the
+	# fields, and no field contains '_'.
+	local out_base="${app_name_l}-${version_f}_${rv_brand_f}-${ptver}_${arch_f}"
 	for build_mode in "${build_mode_arr[@]}"; do
 		patcher_args=("${p_patcher_args[@]}")
 		pr "Building '${table}' in '$build_mode' mode"
@@ -1282,7 +1289,7 @@ build_rv() {
 			fi
 		fi
 
-		local apk_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-${arch_f}.apk"
+		local apk_output="${BUILD_DIR}/${out_base}.apk"
 		if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && [ ! -f "$apk_output" ]; }; then
 			if ! patch_apk "$stock_apk" "$patched_apk" "${patcher_args[*]}" "${args[cli]}" "${args[ptjar]}" "${args[ptjar_extra]:-}"; then
 				epr "Building '${table}' failed!"
@@ -1316,7 +1323,7 @@ build_rv() {
 			"https://raw.githubusercontent.com/${GITHUB_REPOSITORY-}/update/${upj}" \
 			"$base_template"
 
-		local module_output="${app_name_l}-${rv_brand_f}-module-v${version_f}-${arch_f}.zip"
+		local module_output="${out_base}_module.zip"
 		pr "Packing module ${table}"
 		cp -f "$patched_apk" "${base_template}/base.apk"
 
