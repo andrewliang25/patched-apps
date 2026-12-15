@@ -100,8 +100,11 @@ java() {
 }
 
 get_prebuilts() {
-	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4 attest=${5:-false}
-	local patches_src_bare=$patches_src
+	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4 attest=${5:-false} sigkey=${6:-}
+	local patches_src_bare=$patches_src cli_file="" patches_file=""
+	# A cached bundle counts only if it was verified when it was downloaded (see the marker below).
+	local verify=false
+	if [ "$attest" = true ] || [ -n "$sigkey" ]; then verify=true; fi
 	if [[ "$patches_src" == gitlab:* ]]; then patches_src_bare="${patches_src#gitlab:}"; fi
 	pr "Getting prebuilts (${patches_src_bare%/*})" >&2
 	# The changelog part for this source. build.sh puts it into build.md only if this bundle ships.
@@ -109,7 +112,8 @@ get_prebuilts() {
 	cl_file=$(cl_changelog_file "$patches_src")
 	mkdir -p "$(dirname "$cl_file")"
 
-	for src_ver in "$patches_src Patches $patches_ver" "$cli_src CLI $cli_ver"; do
+	# The CLI comes first: the signature check of the bundle runs the patcher inside it.
+	for src_ver in "$cli_src CLI $cli_ver" "$patches_src Patches $patches_ver"; do
 		set -- $src_ver
 		local src=$1 tag=$2 ver=${3-}
 
@@ -168,11 +172,11 @@ get_prebuilts() {
 		else
 			file=$(grep "/[^/]*${ver#v}[^/]*\$" <<<"$file" | head -1)
 		fi
-		# With attestation on, a cached patches file counts only if it has a marker. The marker
-		# lives in a subdirectory because the find above would match it as a bundle. A cached
-		# file without one was fetched by an app that did not verify. It may also be stripped
-		# already, so its digest cannot match: download it again and verify it.
-		if [ "$tag" = "Patches" ] && [ "$attest" = true ] && [ -n "$file" ] && [ ! -f "${dir}/attested/${file##*/}" ]; then
+		# With a check on (attestation or signature), a cached patches file counts only if it has a
+		# marker. The marker lives in a subdirectory because the find above would match it as a
+		# bundle. A cached file without one was fetched by an app that did not verify. It may also
+		# be stripped already, so it cannot pass a check: download it again and verify it.
+		if [ "$tag" = "Patches" ] && [ "$verify" = true ] && [ -n "$file" ] && [ ! -f "${dir}/verified/${file##*/}" ]; then
 			rm -f "$file"
 			file=""
 		fi
@@ -218,16 +222,21 @@ get_prebuilts() {
 			else
 				gh_dl "$file" "$url" >&2 || return 1
 			fi
-			# Verify the GitHub build attestation before the integrations checks are stripped
-			# (that rewrites the file and changes its digest). Fail closed: no file, no build.
-			if [ "$tag" = "Patches" ] && [ "$attest" = true ]; then
-				if gh attestation verify "$file" -R "$bare_src" >&2; then
-					mkdir -p "${dir}/attested" && : >"${dir}/attested/${file##*/}" || return 1
-				else
-					rm -f "$file"
-					epr "Attestation check failed for '${bare_src}' (${file##*/})"
-					return 1
-				fi
+			# Verify the GitHub build attestation and the bundle signature before the integrations
+			# checks are stripped (that rewrites the file, so neither check would pass after it).
+			# Fail closed: no file, no build.
+			if [ "$tag" = "Patches" ] && [ "$attest" = true ] && ! gh attestation verify "$file" -R "$bare_src" >&2; then
+				rm -f "$file"
+				epr "Attestation check failed for '${bare_src}' (${file##*/})"
+				return 1
+			fi
+			if [ "$tag" = "Patches" ] && [ -n "$sigkey" ] && ! java -cp "${BIN_DIR}/bundle-verify.jar:${cli_file}" VerifyBundle "$file" "$sigkey" >&2; then
+				rm -f "$file"
+				epr "Signature check failed for '${bare_src}' (${file##*/})"
+				return 1
+			fi
+			if [ "$tag" = "Patches" ] && [ "$verify" = true ]; then
+				mkdir -p "${dir}/verified" && : >"${dir}/verified/${file##*/}" || return 1
 			fi
 			if [ "$tag" = CLI ]; then
 				# The CLI line goes into its own file, so build.md lists it after all Patches lines.
@@ -272,9 +281,9 @@ get_prebuilts() {
 				fi
 			fi
 		fi
-		echo -n "$file "
+		if [ "$tag" = CLI ]; then cli_file=$file; else patches_file=$file; fi
 	done
-	echo
+	echo "$patches_file $cli_file"
 }
 
 set_prebuilts() {

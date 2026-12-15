@@ -110,10 +110,16 @@ for table_name in $(toml_get_table_names); do
 			abort "patches-attestation needs GitHub sources, but '$table_name' uses a gitlab: source"
 		fi
 	fi
+	# The bundle's pinned Ed25519 public key (base64), checked against the signature at the end of
+	# the bundle. It is per repo, so it covers patches-source only, never extra-patches-source.
+	patches_sigkey=$(toml_get "$t" patches-signing-key) || patches_sigkey=""
+	if [ -n "$patches_sigkey" ] && ! [[ "$patches_sigkey" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
+		abort "patches-signing-key of '$table_name' is not a base64 Ed25519 public key (44 characters)"
+	fi
 
-	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver" "$patches_attest")"; then
+	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver" "$patches_attest" "$patches_sigkey")"; then
 		epr "Could not get prebuilts"
-		record_failure "$table_name" "could not get patches (attestation check or download failed)"
+		record_failure "$table_name" "could not get patches (attestation or signature check, or download failed)"
 		continue
 	fi
 	read -r patches_jar cli_jar <<<"$PREBUILTS"

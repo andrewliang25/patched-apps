@@ -31,6 +31,13 @@ rv-brand = "Morphe" # a different brand name than 'Morphe'. Default: "Morphe"
 # check the CLI. Default: false
 patches-attestation = true
 
+# Optional, for one app. The Ed25519 public key (base64, 44 characters) that signs the releases of
+# patches-source, the same check Morphe Manager runs. Pin the key here: do not read it from the
+# repo at build time. A bundle that is unsigned, changed after signing, or signed by another key
+# is not built: the app is skipped and reported as failed. It needs a morphe-cli that ships
+# PatchBundleSignature (2.7.0 has it, 1.15.1 does not). It does not cover extra-patches-source.
+patches-signing-key = "zk0H4ybhexSDXjbfQHPQlAgN99edII3X7J2HUEWZaJU="
+
 patches-version = "v2.160.0" # 'latest', 'dev', or a version number. Default: "latest"
 cli-version = "v5.0.0"       # 'latest', 'dev', or a version number. Default: "latest"
 
