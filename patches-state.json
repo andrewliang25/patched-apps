@@ -9,7 +9,7 @@
     "RookieEnough/De-Vanced": "patches-1.4.0.mpp"
   },
   "LINE-Andrew": {
-    "andrewliang25/morphe-patches": "patches-4.4.0.mpp"
+    "andrewliang25/morphe-patches": "patches-4.5.0.mpp"
   },
   "Threads-Chiggi": {
     "durgesh0505/chiggi_morphe_patches": "patches-1.25.0.mpp"
@@ -34,5 +34,14 @@
   },
   "YouTube-Morphe": {
     "MorpheApp/morphe-patches": "patches-2.6.0.mpp"
+  },
+  "Facebook-Hush": {
+    "SysAdminDoc/HushFacebook": "patches-0.28.0.mpp"
+  },
+  "Telegram-Hush": {
+    "SysAdminDoc/HushTelegram": "patches-0.0.29.mpp"
+  },
+  "Threads-Hush": {
+    "SysAdminDoc/HushThreads": "patches-0.0.20.mpp"
   }
 }
