@@ -134,13 +134,13 @@ rv-brand = "Hush"
 build-mode = "both"
 # HushTelegram publishes no GitHub attestation, so verification would reject every bundle.
 patches-attestation = false
-# The Play Store package. There is no 'clone', because the bundle has no rename patch for it.
-# Thus the non-root apk replaces the official install instead of installing beside it.
+# The telegram.org build org.telegram.messenger.web (74219), not the Play Store package. There is
+# no 'clone', because the bundle has no rename patch for it. Thus the non-root apk replaces a
+# telegram.org install, and it installs beside the Play Store build.
 include-stock = "auto"
-# HushTelegram targets the single universal Play apk (74211), so the output keeps every arch.
+# The telegram.org apk is universal, so the output keeps every arch.
 arch = "all"
-archive-dlurl = "https://archive.org/download/andrews-apks/apks/org.telegram.messenger"
-apkmirror-dlurl = "https://www.apkmirror.com/apk/telegram-fz-llc/telegram/"
+archive-dlurl = "https://archive.org/download/andrews-apks/apks/org.telegram.messenger.web"
 
 [LINE-Andrew]
 app-name = "LINE"
