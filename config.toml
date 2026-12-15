@@ -52,8 +52,10 @@ build-mode = "both"
 include-stock = "auto"
 version = "auto"
 arch = "arm64-v8a"
-# HushFacebook publishes no GitHub attestation, so verification would reject every bundle.
+# HushFacebook publishes no GitHub attestation, so verification would reject every bundle. Its
+# releases are signed instead: the key is morphe-signing.pub of the repo, pinned here.
 patches-attestation = false
+patches-signing-key = "PO5w7knkOA9dcKIpDJTkRiE6fJRAqpf5d2Rw2a7hQKA="
 # The non-root apk is a clone through 'Clone install under another package name' (off by
 # default), so it installs beside the official app. Hush warns that push may not reach a clone.
 # The package is the patch default com.facebook.katana.hush ("Facebook Clone"), not the
@@ -75,8 +77,10 @@ include-stock = "auto"
 clone = true
 version = "auto"
 arch = "arm64-v8a"
-# HushThreads publishes no GitHub attestation, so verification would reject every bundle.
+# HushThreads publishes no GitHub attestation, so verification would reject every bundle. Its
+# releases are signed instead: the key is morphe-signing.pub of the repo, pinned here.
 patches-attestation = false
+patches-signing-key = "/oGu1g0PXKwdOSGWvBD2n35YnfCggOnyVLFPlrmmrm4="
 # 'Change package name' is off by default here, and clone turns it on in apk mode only.
 # The module does not need the re-signed-build fix (see [Facebook-Hush]).
 module-excluded-patches = "'Restore screens on re-signed builds'"
@@ -132,8 +136,10 @@ patches-source = "SysAdminDoc/HushTelegram"
 cli-source = "MorpheApp/morphe-cli"
 rv-brand = "Hush"
 build-mode = "both"
-# HushTelegram publishes no GitHub attestation, so verification would reject every bundle.
+# HushTelegram publishes no GitHub attestation, so verification would reject every bundle. Its
+# releases are signed instead: the key is morphe-signing.pub of the repo, pinned here.
 patches-attestation = false
+patches-signing-key = "zk0H4ybhexSDXjbfQHPQlAgN99edII3X7J2HUEWZaJU="
 # The telegram.org build org.telegram.messenger.web (74219), not the Play Store package. There is
 # no 'clone', because the bundle has no rename patch for it. Thus the non-root apk replaces a
 # telegram.org install, and it installs beside the Play Store build.
