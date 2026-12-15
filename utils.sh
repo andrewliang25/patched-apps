@@ -122,8 +122,10 @@ get_prebuilts() {
 			local grab_cl=true
 		else abort unreachable; fi
 
-		local dir=${bare_src%/*}
-		dir=${TEMP_DIR}/${dir,,}-rv
+		# One cache folder per repo, not per owner: a 'latest' lookup takes any cached patches
+		# file in the folder, so two bundles of one owner (SysAdminDoc/Hush*) would mix.
+		local dir=${bare_src,,}
+		dir=${TEMP_DIR}/${dir//\//-}-rv
 		[ -d "$dir" ] || mkdir "$dir"
 
 		local rv_rel name_ver
@@ -180,11 +182,11 @@ get_prebuilts() {
 				resp=$(req "$rv_rel" -) || return 1
 				if [ "$ver" = "latest" ]; then resp=$(jq -e '.[0]' <<<"$resp") || return 1; fi
 				tag_name=$(jq -r '.tag_name' <<<"$resp") || return 1
-				matches=$(jq -e '.assets.links | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt")) | not))' <<<"$resp") || return 1
+				matches=$(jq -e '.assets.links | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt") or endswith("apk")) | not))' <<<"$resp") || return 1
 			else
 				resp=$(gh_req "$rv_rel" -) || return 1
 				tag_name=$(jq -r '.tag_name' <<<"$resp") || return 1
-				matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt")) | not))' <<<"$resp") || return 1
+				matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt") or endswith("apk")) | not))' <<<"$resp") || return 1
 			fi
 			if [ "$(jq 'length' <<<"$matches")" -gt 1 ]; then
 				local matches_new
@@ -327,9 +329,9 @@ _latest_patches_name() {
 	# remains. Then take the first asset.
 	local matches
 	if [ "$is_gitlab_cu" = true ]; then
-		matches=$(jq -e '.assets.links | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt")) | not))' <<<"$resp") || return 1
+		matches=$(jq -e '.assets.links | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt") or endswith("apk")) | not))' <<<"$resp") || return 1
 	else
-		matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt")) | not))' <<<"$resp") || return 1
+		matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json") or endswith("txt") or endswith("apk")) | not))' <<<"$resp") || return 1
 	fi
 	if [ "$(jq 'length' <<<"$matches")" -gt 1 ]; then
 		local matches_new
@@ -1177,18 +1179,19 @@ build_rv() {
 	local clone_patch="" clone_pkg=""
 	if [ "${args[clone]}" = true ]; then
 		# Each bundle names its rename patch differently: 'Clone' (Piko), 'Clone app' (Morphe),
-		# 'Change package name' (Chiggi, Rushi). All three take the option key packageName. The name
+		# 'Change package name' (Chiggi, Rushi, HushThreads), 'Clone install under another package
+		# name' (HushFacebook). All take the option key packageName. The name
 		# is an exact match, because a bundle can also ship an unrelated patch that merely mentions
 		# one of these words.
 		local cp
-		for cp in "Clone" "Clone app" "Change package name"; do
+		for cp in "Clone" "Clone app" "Change package name" "Clone install under another package name"; do
 			if grep -qxF "Name: $cp" <<<"$list_patches"; then
 				clone_patch="$cp"
 				break
 			fi
 		done
 		if [ -z "$clone_patch" ]; then
-			epr "clone=true but no 'Clone'/'Clone app'/'Change package name' patch found for $pkg_name; skipping clone"
+			epr "clone=true but no 'Clone'/'Clone app'/'Change package name'/'Clone install under another package name' patch found for $pkg_name; skipping clone"
 		else
 			local brand_pkg=${args[rv_brand],,} && brand_pkg=${brand_pkg//[^a-z0-9]/}
 			clone_pkg="app.${brand_pkg}.${pkg_name#com.}"

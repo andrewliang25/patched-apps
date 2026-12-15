@@ -34,7 +34,7 @@ Large apps (Telegram, LINE, any app with a base APK of ~50 MB or more) need **8 
 
 Run it from the repo root, with `S=.agents/skills/local-build-verify/scripts`. It installs `jq curl unzip zip rsync openjdk-21-jre-headless`, copies the repo into `/work` without `build/`, `temp/` and `.git`, and runs your commands from `/work`. Set by hand any global that `build.sh` would set; `TEMP_DIR`/`BIN_DIR` default correctly. It passes `GITHUB_TOKEN` from `gh auth token`, because unauthenticated API lookups hit the rate limit.
 
-Calling a function N times reproduces per-app repetition that one build cannot: `get_prebuilts` runs once per *app table*. To emulate a second build, remove only what `build.sh` removes at start (`temp/changelogs`, `temp/cli-changelog.md`) and keep `temp/<owner>-rv/`.
+Calling a function N times reproduces per-app repetition that one build cannot: `get_prebuilts` runs once per *app table*. To emulate a second build, remove only what `build.sh` removes at start (`temp/changelogs`, `temp/cli-changelog.md`) and keep `temp/<owner>-<repo>-rv/`.
 
 ## 3b. Full build of one app
 
