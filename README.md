@@ -81,7 +81,7 @@ $ ./build.sh
 * Read [`CONFIG.md`](./CONFIG.md) for all options.
 * Start the [Build workflow](../../actions/workflows/build.yml), or wait for the daily CI run. Then get the outputs from the [releases](../../releases).
 
-Twitter and Instagram use [Piko](https://github.com/crimera/piko). Threads uses [Chiggi](https://github.com/durgesh0505/chiggi_morphe_patches). Telegram and Google Photos use [the morphe-patches of rushiranpise](https://github.com/rushiranpise/morphe-patches), and Facebook and LINE use [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds.
+Twitter and Instagram use [Piko](https://github.com/crimera/piko). Facebook, Threads and Telegram use the Hush bundles of SysAdminDoc ([HushFacebook](https://github.com/SysAdminDoc/HushFacebook), [HushThreads](https://github.com/SysAdminDoc/HushThreads), [HushTelegram](https://github.com/SysAdminDoc/HushTelegram)). Google Photos uses [the morphe-patches of rushiranpise](https://github.com/rushiranpise/morphe-patches), and LINE uses [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds.
 
 ### Config notes
 
@@ -107,4 +107,4 @@ These builds come **as-is, with no warranty**, for personal and educational use.
 
 ## Credits
 
-This project is a fork of [j-hc/revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module). All credit for the builder, the module template and the helper tooling goes to [j-hc](https://github.com/j-hc). The patches come from [ReVanced](https://github.com/ReVanced), [Morphe](https://github.com/MorpheApp), [Piko (crimera)](https://github.com/crimera/piko), [Chiggi (durgesh0505)](https://github.com/durgesh0505/chiggi_morphe_patches) and [the morphe-patches of rushiranpise](https://github.com/rushiranpise/morphe-patches).
+This project is a fork of [j-hc/revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module). All credit for the builder, the module template and the helper tooling goes to [j-hc](https://github.com/j-hc). The patches come from [ReVanced](https://github.com/ReVanced), [Morphe](https://github.com/MorpheApp), [Piko (crimera)](https://github.com/crimera/piko), [Hush (SysAdminDoc)](https://github.com/SysAdminDoc), [the morphe-patches of rushiranpise](https://github.com/rushiranpise/morphe-patches) and [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches).

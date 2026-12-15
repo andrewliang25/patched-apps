@@ -42,10 +42,10 @@ java -jar <cli.jar> patch <stock>.apk -o build/<App>/<name>.apk -p <mpp> \
   --signer=andrewliang --keystore-entry-alias=andrewliang -t <tmpdir> [-e "<name>" …]
 ```
 
-`<cli.jar>` is the Morphe CLI: `build.sh` caches it as `temp/<cli-owner>-rv/*cli-<ver>.jar`, or download it from the `MorpheApp/morphe-cli` releases. `temp/apkeditor.jar` is fetched by the first bundle merge of any `build.sh` run.
+`<cli.jar>` is the Morphe CLI: `build.sh` caches it as `temp/<cli-owner>-<cli-repo>-rv/*cli-<ver>.jar` (lowercased, for example `temp/morpheapp-morphe-cli-rv/`), or download it from the `MorpheApp/morphe-cli` releases. `temp/apkeditor.jar` is fetched by the first bundle merge of any `build.sh` run.
 
 **Done when:** the log has one `Applied:` line per patch you meant to apply, and none for a patch you did not. Report the bundle sha256 and the output path.
 
 ## Local bundle in `build.sh`
 
-`get_prebuilts` has no local-path option. To make `build.sh` use a local bundle, copy it to `temp/<patches-source-owner-lowercased>-rv/patches-<ver>.mpp` and pin `patches-version = "<ver>"`. The cache matches by filename and version only, never by content, so re-copy the source before every run.
+`get_prebuilts` has no local-path option. To make `build.sh` use a local bundle, copy it to `temp/<owner>-<repo>-rv/patches-<ver>.mpp` (the `patches-source` lowercased, `/` as `-`) and pin `patches-version = "<ver>"`. The cache matches by filename and version only, never by content, so re-copy the source before every run.
