@@ -9,7 +9,7 @@
     "RookieEnough/De-Vanced": "patches-1.4.0.mpp"
   },
   "LINE-Andrew": {
-    "andrewliang25/morphe-patches": "patches-4.5.0.mpp"
+    "andrewliang25/morphe-patches": "patches-5.0.0.mpp"
   },
   "Threads-Chiggi": {
     "durgesh0505/chiggi_morphe_patches": "patches-1.25.0.mpp"
@@ -43,5 +43,8 @@
   },
   "Threads-Hush": {
     "SysAdminDoc/HushThreads": "patches-0.0.20.mpp"
+  },
+  "Photos-Loki": {
+    "lokesh-sparrow/loki-patches": "patches-3.10.1.mpp"
   }
 }

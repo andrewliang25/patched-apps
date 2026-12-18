@@ -1,6 +1,6 @@
 {
-  "version": "v26.19.2 (patches 4.5.0.mpp)",
-  "versionCode": 106,
-  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/106/line-26.19.2_andrew-4.5.0_arm64-v8a_module.zip",
+  "version": "v26.20.0 (patches 5.0.0.mpp)",
+  "versionCode": 109,
+  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/109/line-26.20.0_andrew-5.0.0_arm64-v8a_module.zip",
   "changelog": "https://raw.githubusercontent.com/andrewliang25/patched-apps/update/build.md"
 }
