@@ -1284,7 +1284,7 @@ build_rv() {
 
 		local stock_apk_to_patch="${stock_apk}.stripped.apk"
 		cp -f "$stock_apk" "$stock_apk_to_patch"
-		if [ "$build_mode" = module ]; then
+		if [ "$build_mode" = module ] && [ "${args[module_keep_libs]:-false}" != true ]; then
 			zip -d "$stock_apk_to_patch" "lib/*" >/dev/null 2>&1 || :
 		else
 			if [ "$arch" = "arm64-v8a" ]; then

@@ -148,16 +148,26 @@ install() {
 	fi
 }
 if [ $INS = true ] && ! install; then abort; fi
-BASEPATHLIB=${BASEPATH}/lib/${ARCH}
-if [ $INS = true ] || [ -z "$(ls -A1 "$BASEPATHLIB")" ]; then
+BASEPATHLIB=${BASEPATH:?}/lib/${ARCH}
+LIBTMP=${MODPATH:?}/libtmp
+# Succeeds only if the apk holds libs for this arch. busybox and Info-ZIP can return different
+# codes for "no match", so test the folder too.
+extract_libs() {
+	rm -rf "${LIBTMP:?}"
+	mkdir -p "$LIBTMP"
+	unzip -o -j "$1" "lib/${ARCH_LIB}/*" -d "$LIBTMP" >/dev/null 2>&1 && [ -n "$(ls -A1 "$LIBTMP")" ]
+}
+# Libs in the patched apk (module-keep-libs) always win, also when the app is up-to-date.
+# If no apk has libs, keep what the package manager extracted from the splits.
+if extract_libs "$MODPATH/base.apk" ||
+	{ { [ $INS = true ] || [ -z "$(ls -A1 "$BASEPATHLIB" 2>/dev/null)" ]; } && extract_libs "$MODPATH/stock/base.apk"; }; then
 	ui_print "* Extracting native libs"
-	if [ ! -d "$BASEPATHLIB" ]; then mkdir -p "$BASEPATHLIB"; else rm -f "$BASEPATHLIB"/* >/dev/null 2>&1 || :; fi
-	if op=$(unzip -o -j "$MODPATH/stock/base.apk" "lib/${ARCH_LIB}/*" -d "$BASEPATHLIB" 2>&1); then
-		set_perm_recursive "${BASEPATH}/lib" 1000 1000 755 755 u:object_r:apk_data_file:s0
-	else
-		echo >&2 "ERROR: extracting native libs failed: '$op'"
-	fi
+	mkdir -p "$BASEPATHLIB"
+	rm -f "${BASEPATHLIB:?}"/*
+	op=$(mv -f "$LIBTMP"/* "$BASEPATHLIB"/ 2>&1) || abort "ERROR: extracting native libs failed: '$op'"
+	set_perm_recursive "${BASEPATH}/lib" 1000 1000 755 755 u:object_r:apk_data_file:s0
 fi
+rm -rf "${LIBTMP:?}"
 
 set_perm "$MODPATH/base.apk" 1000 1000 644 u:object_r:apk_data_file:s0
 
