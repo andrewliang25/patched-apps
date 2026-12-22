@@ -168,3 +168,21 @@ include-stock = "auto"
 module-excluded-patches = "'[Fix] Restore push notifications' '[Fix] Restore biometric login'"
 archive-dlurl = "https://archive.org/download/andrews-apks/apks/jp.naver.line.android"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/line-corporation/line"
+
+[ProCCD-Andrew]
+app-name = "ProCCD"
+patches-source = "andrewliang25/morphe-patches"
+cli-source = "MorpheApp/morphe-cli"
+rv-brand = "Andrew"
+build-mode = "both"
+include-stock = "auto"
+version = "5.5.0"
+arch = "all"
+# The module mounts over the stock app, which keeps its genuine signature, so it does not need
+# this patch. Do not exclude 'Bypass unofficial check': the module also changes the dex files,
+# and the native check looks for that.
+module-excluded-patches = "'Bypass signature check'"
+# 'Bypass unofficial check' edits libVAV.so, so the module must ship the patched libs.
+module-keep-libs = true
+archive-dlurl = "https://archive.org/download/andrews-apks/apks/com.cerdillac.proccd"
+apkmirror-dlurl = "https://www.apkmirror.com/apk/cerdillac/proccd-digital-film-camera-2/"
