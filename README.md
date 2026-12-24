@@ -91,7 +91,7 @@ $ ./build.sh
 * Read [`CONFIG.md`](./CONFIG.md) for all options.
 * Start the [Build workflow](../../actions/workflows/build.yml), or wait for the daily CI run. Then get the outputs from the [releases](../../releases).
 
-Twitter and Instagram use [Piko](https://github.com/crimera/piko). Facebook, Threads and Telegram use the Hush bundles of SysAdminDoc ([HushFacebook](https://github.com/SysAdminDoc/HushFacebook), [HushThreads](https://github.com/SysAdminDoc/HushThreads), [HushTelegram](https://github.com/SysAdminDoc/HushTelegram)). Google Photos uses [Loki Patches](https://github.com/lokesh-sparrow/loki-patches), and LINE and ProCCD use [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds. ProCCD is the exception: `sig.txt` has no entry for it yet, so the build does not check its stock APK.
+Twitter and Instagram use [Piko](https://github.com/crimera/piko). Facebook, Threads and Telegram use the Hush bundles of SysAdminDoc ([HushFacebook](https://github.com/SysAdminDoc/HushFacebook), [HushThreads](https://github.com/SysAdminDoc/HushThreads), [HushTelegram](https://github.com/SysAdminDoc/HushTelegram)). Google Photos uses [Loki Patches](https://github.com/lokesh-sparrow/loki-patches), and LINE and ProCCD use [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds.
 
 ### Config notes
 
