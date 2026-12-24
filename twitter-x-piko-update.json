@@ -1,6 +1,6 @@
 {
-  "version": "v12.19.1-release.0 (patches 3.12.0.mpp)",
-  "versionCode": 102,
-  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/102/twitter-piko-module-v12.19.1-release.0-all.zip",
+  "version": "v12.19.1-release.0 (patches 3.13.0.mpp)",
+  "versionCode": 112,
+  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/112/twitter-12.19.1-release.0_piko-3.13.0_all_module.zip",
   "changelog": "https://raw.githubusercontent.com/andrewliang25/patched-apps/update/build.md"
 }
