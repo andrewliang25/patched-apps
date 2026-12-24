@@ -36,7 +36,7 @@
     "MorpheApp/morphe-patches": "patches-2.7.0.mpp"
   },
   "Facebook-Hush": {
-    "SysAdminDoc/HushFacebook": "patches-0.28.0.mpp"
+    "SysAdminDoc/HushFacebook": "patches-0.29.0.mpp"
   },
   "Telegram-Hush": {
     "SysAdminDoc/HushTelegram": "patches-0.0.29.mpp"
