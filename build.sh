@@ -168,6 +168,8 @@ for table_name in $(toml_get_table_names); do
 	app_args[app_name]=$(toml_get "$t" app-name) || app_args[app_name]=$table_name
 	app_args[patcher_args]=$(toml_get "$t" patcher-args) || app_args[patcher_args]=""
 	app_args[clone]=$(toml_get "$t" clone) && vtf "${app_args[clone]}" "clone" || app_args[clone]=false
+	# Fork-specific. Keep the patched native libs in the module's base.apk, for an app with a native patch.
+	app_args[module_keep_libs]=$(toml_get "$t" module-keep-libs) && vtf "${app_args[module_keep_libs]}" "module-keep-libs" || app_args[module_keep_libs]=false
 	app_args[table]=$table_name
 	app_args[table_base]=$table_name # stable state key. The code below adds an arch suffix to app_args[table].
 	app_args[build_mode]=$(toml_get "$t" build-mode) && {

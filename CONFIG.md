@@ -90,6 +90,9 @@ apk-included-patches = "'Some Patch'"                      # include in the apk 
 apk-excluded-patches = "'Some Patch'"                      # exclude in the apk (non-root) build only
 module-included-patches = "'Some Patch'"                   # include in the module (root) build only
 module-excluded-patches = "'Some Patch'"                   # exclude in the module (root) build only
+module-keep-libs = false                                   # keep the native libs in the module's base.apk. Default: false
+                                                           #   Set it to true when a patch edits a file in lib/. The installer
+                                                           #   then copies the patched libs to the app's lib folder.
 include-stock = "merged"                                   # 'merged', 'split', 'auto' or 'disable'. Default: merged
                                                            #   'auto' keeps the original app signature where the source permits it:
                                                            #   the original signed splits for a bundle (.apkm) source, and the
