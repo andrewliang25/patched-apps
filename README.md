@@ -29,6 +29,7 @@ Contributors: [sign your commits](CONTRIBUTING.md#signing-your-commits) so that 
 | <div align="center"><img src="assets/icons/twitter.svg" width="28"><br><b>Twitter / X</b></div> | Piko | Hide ads and promoted tweets, download media, restore the chronological timeline, hide view counts | ✅ | ✅ | Not cloned. The APK and the module both use `com.twitter.android`. Uninstall the app that has this package before you install one of them |
 | <div align="center"><img src="assets/icons/telegram.svg" width="28"><br><b>Telegram</b></div> | Hush | Hide sponsored messages, search ads, Stories and upsells, keep usage reports on the phone, save from restricted channels, translate messages | ✅ | ✅ | All architectures. It targets the telegram.org build `org.telegram.messenger.web`, not the Play Store build. The stock APK is self-hosted on archive.org and follows the build that the bundle targets. It is not renamed, so the non-root APK **replaces** a telegram.org install (uninstall that first) and installs beside the Play Store app. If sign-in fails with `API_ID_PUBLISHED_FLOOD`, see [HushTelegram's account notes](https://github.com/SysAdminDoc/HushTelegram#your-telegram-account) |
 | <div align="center"><img src="assets/icons/line.svg" width="28"><br><b>LINE</b></div> | Andrew | Hide ads and banners, remove the VOOM, Wallet and LINE TODAY tabs, hide Home modules, keep chats unread (no read receipts), open links outside the app | ✅ | ✅ | arm64-v8a. The stock APK is self-hosted on archive.org. It is not renamed and shares `jp.naver.line.android` with the Play Store build. Uninstall the official app before you install the non-root APK. Location maps and chat backup sign-in in the APK need MicroG-RE |
+| <div align="center"><b>ProCCD</b><br>(Digital Film Camera)</div> | Andrew | Remove banner and full-screen ads, unlock the premium features, stop usage and crash reports | ✅ | ✅ | arm64-v8a and armeabi-v7a. The patches support version 5.5.0 only. The APK is not renamed and shares `com.cerdillac.proccd` with the Play Store build. Uninstall the official app before you install the non-root APK. See [ProCCD module](#proccd-module) |
 
 Each app is one config entry, and it makes two output types:
 
@@ -63,6 +64,13 @@ A module cannot change the manifest of the app. Thus two parts of Piko do not ap
 * **Change version code.** The Play Store can update Instagram. Then the module stops mounting until it is updated. Detach Instagram from the Play Store, see [Installation](#installation).
 * **Disable telemetry.** The analytics services stay enabled in the manifest. The code part of the patch still applies.
 
+### ProCCD module
+
+The ProCCD patches are in [morphe-patches v5.1.0](https://github.com/andrewliang25/morphe-patches/releases/tag/v5.1.0) and later. The module build has two settings of its own in `config.toml`:
+
+* **`module-keep-libs = true`.** The `Bypass unofficial check` patch edits a native library of the app. This key keeps the patched libraries in the module, and the installer copies them to the phone. Without it, the app shows an "unofficial version" warning and closes.
+* **`Bypass signature check` is excluded.** The module mounts over the stock app, which keeps its original signature. Thus the module does not need this patch. The non-root APK includes it.
+
 ## Local builds
 
 ### On Termux
@@ -83,7 +91,7 @@ $ ./build.sh
 * Read [`CONFIG.md`](./CONFIG.md) for all options.
 * Start the [Build workflow](../../actions/workflows/build.yml), or wait for the daily CI run. Then get the outputs from the [releases](../../releases).
 
-Twitter and Instagram use [Piko](https://github.com/crimera/piko). Facebook, Threads and Telegram use the Hush bundles of SysAdminDoc ([HushFacebook](https://github.com/SysAdminDoc/HushFacebook), [HushThreads](https://github.com/SysAdminDoc/HushThreads), [HushTelegram](https://github.com/SysAdminDoc/HushTelegram)). Google Photos uses [Loki Patches](https://github.com/lokesh-sparrow/loki-patches), and LINE uses [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds.
+Twitter and Instagram use [Piko](https://github.com/crimera/piko). Facebook, Threads and Telegram use the Hush bundles of SysAdminDoc ([HushFacebook](https://github.com/SysAdminDoc/HushFacebook), [HushThreads](https://github.com/SysAdminDoc/HushThreads), [HushTelegram](https://github.com/SysAdminDoc/HushTelegram)). Google Photos uses [Loki Patches](https://github.com/lokesh-sparrow/loki-patches), and LINE and ProCCD use [the morphe-patches of Andrew](https://github.com/andrewliang25/morphe-patches). The [Morphe CLI](https://github.com/MorpheApp/morphe-cli) drives all of them. Each stock APK is verified against the official signing certificate of the app, which `sig.txt` holds. ProCCD is the exception: `sig.txt` has no entry for it yet, so the build does not check its stock APK.
 
 ### Config notes
 
