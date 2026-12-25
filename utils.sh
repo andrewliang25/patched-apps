@@ -665,6 +665,28 @@ get_patch_last_supported_ver() {
 	_sort_vers_desc <<<"$vers"
 }
 
+# Echo the version code that the patches bundles declare for one app version, for example
+# '386421780'. It echoes nothing when no bundle declares one. When the bundle declares codes, but
+# not for $arch (for example 'all'), it echoes all of them: 'ARM64_V8A=1, ARMEABI_V7A=2'. This is
+# only for messages, so it never fails. It reads $cli_jar, $patches_jar and ${args[]} from the caller.
+get_supported_ver_code() {
+	local version=$1 pkg_name=$2 arch=$3 is_experimental=$4 abi pj op codes code
+	case "$arch" in
+	arm-v7a) abi=ARMEABI_V7A ;;
+	*) abi=${arch^^} abi=${abi//-/_} ;;
+	esac
+	for pj in "$patches_jar" ${args[ptjar_extra]:-}; do
+		op=$(patches_list_versions "$cli_jar" "$pj" "$pkg_name" "$is_experimental" 2>/dev/null) || continue
+		codes=$(awk -v v="$version" '{$1=$1} index($0, v " ")==1' <<<"$op" |
+			sed -n 's/.*\[versionCodes: *\([^]]*\)\].*/\1/p' | sed -n 1p)
+		if [ -z "$codes" ]; then continue; fi
+		code=$(tr -d ' ' <<<"$codes" | tr ',' '\n' | sed -n "s/^${abi}=//p")
+		echo "${code:-$codes}"
+		return 0
+	done
+	return 0
+}
+
 patches_list_versions() {
 	local cli_jar=$1 patches_jar=$2 pkg_name=$3 is_experimental=$4
 	local cmd_base="java -jar '$cli_jar' list-versions"
@@ -1134,8 +1156,13 @@ build_rv() {
 		# The skip is a warning, not a failure. Nothing is recorded in the patches state, so
 		# the next run selects the app again and retries, until a source serves the version.
 		if isoneof "$version_mode" auto experimental latest-available && [ "$get_latest_ver" = false ]; then
-			wpr "Skipping '${table}': latest supported version '${version}' not downloadable from any source"
-			record_warning "$table" "skipped — latest supported ${version} not downloadable (retried next run)"
+			# Show the version code too. A source can list several builds of one version, and only
+			# the code tells which one to mirror.
+			local ver_code
+			ver_code=$(get_supported_ver_code "$version" "$pkg_name" "$arch" "$is_experimental")
+			local version_msg="${version}${ver_code:+ (${ver_code})}"
+			wpr "Skipping '${table}': latest supported version '${version_msg}' not downloadable from any source"
+			record_warning "$table" "skipped — latest supported ${version_msg} not downloadable (retried next run)"
 		else
 			epr "Stock apk not found for ${table} (${version})"
 			record_failure "$table" "stock apk download failed (${version})"
