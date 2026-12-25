@@ -1,6 +1,6 @@
 {
-  "version": "v2026.40.0 (patches 2.7.0.mpp)",
-  "versionCode": 110,
-  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/110/reddit-2026.40.0_morphe-2.7.0_all_module.zip",
+  "version": "v2026.40.0 (patches 2.8.0.mpp)",
+  "versionCode": 114,
+  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/114/reddit-2026.40.0_morphe-2.8.0_all_module.zip",
   "changelog": "https://raw.githubusercontent.com/andrewliang25/patched-apps/update/build.md"
 }
