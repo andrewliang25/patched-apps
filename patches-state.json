@@ -45,7 +45,7 @@
     "SysAdminDoc/HushThreads": "patches-0.0.20.mpp"
   },
   "Photos-Loki": {
-    "lokesh-sparrow/loki-patches": "patches-3.10.1.mpp"
+    "lokesh-sparrow/loki-patches": "patches-3.12.0.mpp"
   },
   "ProCCD-Andrew": {
     "andrewliang25/morphe-patches": "patches-5.1.0.mpp"
