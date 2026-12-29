@@ -9,7 +9,7 @@ Every APK/module is published with [GitHub build provenance attestations](https:
 ```  
 gh attestation verify <file> --repo andrewliang25/patched-apps  
 ```  
-Patches: lokesh-sparrow/loki-patches/patches-3.12.0.mpp  
-[Changelog](https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.0)
+Patches: lokesh-sparrow/loki-patches/patches-3.12.1.mpp  
+[Changelog](https://github.com/lokesh-sparrow/loki-patches/releases/tag/v3.12.1)
 
-CLI: MorpheApp/morphe-cli/morphe-desktop-2.8.0-all.jar    
+CLI: MorpheApp/morphe-cli/morphe-desktop-2.9.0-all.jar    
