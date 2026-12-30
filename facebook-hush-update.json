@@ -1,6 +1,6 @@
 {
-  "version": "v591.1.0.61.56 (patches 0.29.0.mpp)",
-  "versionCode": 111,
-  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/111/facebook-591.1.0.61.56_hush-0.29.0_arm64-v8a_module.zip",
+  "version": "v591.1.0.61.56 (patches 0.30.0.mpp)",
+  "versionCode": 118,
+  "zipUrl": "https://github.com/andrewliang25/patched-apps/releases/download/118/facebook-591.1.0.61.56_hush-0.30.0_arm64-v8a_module.zip",
   "changelog": "https://raw.githubusercontent.com/andrewliang25/patched-apps/update/build.md"
 }
